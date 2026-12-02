@@ -4,6 +4,9 @@ import { Analytics } from '@vercel/analytics/react';
 import './styles/organic.css';
 import './styles/global.css';
 import App from './App.tsx';
+import { watchForNewBuild } from './lib/newBuildWatch.ts';
+
+watchForNewBuild();;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

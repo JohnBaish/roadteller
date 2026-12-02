@@ -71,6 +71,10 @@ Data notes:
 
 ## Log
 
+### 2026-12-02 — a page left open picks up a new build by itself (straight to `main`)
+
+**Why** (John, after Refueller's fix on November 30th): a page left open across a rebuild, such as a Home Screen app with no easy refresh, kept the old file list in memory, so it showed old figures and could fail when it asked for a renamed file. **What:** each build writes `build.json` with its own name (the build time, also built into the page; `buildStamp` in `vite.config.ts`); `src/lib/newBuild.ts` reloads the page when a newer build is out, checked when a data file isn't found (`data.ts`; they're renamed only when the data is rebuilt, about once a year) and whenever the page comes back into view (`src/lib/newBuildWatch.ts`: `visibilitychange`, and `pageshow` from Safari's memory); at most one reload per build (sessionStorage), so a file really missing from a new build shows the usual message rather than looping. Where you were is kept (the address after "#" and the choices on the device). **Verified:** typecheck, lint, checks (21); build; in Chromium as an iPhone 13 against the built site with a pretend rebuild (every file renamed and a new `build.json` swapped in while the page was open): opening a view after it reloads once and shows the new figures; coming back to the page after it reloads; with no rebuild, nothing reloads; a new build missing a file reloads once, then shows the usual message; no page errors. Nothing on screen changes, so not checked at other sizes. **Couldn't check:** a real iPhone Home Screen app. Straight to `main` at John's word.
+
 ### November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
 
 A Home Screen icon (`public/apple-touch-icon.png`, drawn from the favicon, John's choice, made in clockwheel's `design/home-icons/`), the short name and a web app manifest (start "/"), so "Add to Home Screen" on an iPhone offers the short name and opens the front page (house style §7; tried first on Trainchecker). Checks and build clean. Not checked: a real iPhone.

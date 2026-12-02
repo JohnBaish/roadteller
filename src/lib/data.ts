@@ -1,5 +1,6 @@
 // The page's data (scripts/pageData.ts): types, and loading each file once per visit.
 import { unpackSquare } from './packed.ts';
+import { reloadIfNewer } from './newBuild.ts';
 
 export type PageIndex = {
   latest: number;
@@ -38,7 +39,9 @@ export function json<T>(url: string): Promise<T> {
   if (!cache.has(url)) {
     cache.set(
       url,
-      fetch(url).then((res) => {
+      fetch(url).then(async (res) => {
+        // A missing file most likely means a page left open across a rebuild: reload with the new build if there is one.
+        if (res.status === 404 && (await reloadIfNewer())) return new Promise<never>(() => {});
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       }).catch((e) => {
